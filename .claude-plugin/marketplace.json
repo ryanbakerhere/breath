@@ -1,0 +1,8 @@
+{
+  "name": "breath",
+  "description": "Breath: a pause with no content in it, given to a model working in Claude Code at moments picked from outside. One plugin.",
+  "owner": { "name": "Ryan Baker" },
+  "plugins": [
+    { "name": "breath", "source": "./breath", "description": "A pause with no content in it, given to the model at moments picked from outside. For thoroughness, not review." }
+  ]
+}

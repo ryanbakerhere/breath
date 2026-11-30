@@ -1,0 +1,44 @@
+{
+  "name": "breath",
+  "description": "A pause with no content in it, given to the model at moments picked from outside (mid-work by its own load, before finishing, after a compaction). For thoroughness, not review: the model looks again at what it already has.",
+  "version": "0.1.0",
+  "author": { "name": "Ryan Baker" },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/ryanbakerhere/breath",
+  "repository": "https://github.com/ryanbakerhere/breath",
+  "keywords": ["hooks", "pause", "thoroughness", "long-context", "agents"],
+  "userConfig": {
+    "pace": {
+      "type": "number",
+      "title": "Starting interval",
+      "description": "How much of its own work (characters it writes, plus the inputs of its steps) the model does before a pause is due. The interval then tunes itself. About 6,000 tokens at the default.",
+      "default": 24000,
+      "min": 2000,
+      "max": 400000
+    },
+    "mid_work": {
+      "type": "boolean",
+      "title": "Pause mid-work",
+      "description": "Give the pause between two steps of a long piece of work. Off: at stops only.",
+      "default": true
+    },
+    "finish": {
+      "type": "boolean",
+      "title": "Always pause before finishing",
+      "description": "Also give the pause every time the model is about to stop after real work (three or more steps). Useful for pipeline stages.",
+      "default": false
+    },
+    "clock": {
+      "type": "boolean",
+      "title": "The time line",
+      "description": "Put one line beside each of your messages for the model: the time, and how long the session has run.",
+      "default": true
+    },
+    "subagents": {
+      "type": "boolean",
+      "title": "Pace helpers too",
+      "description": "Helpers (subagents) are paced each by its own work. Off: the main conversation only.",
+      "default": true
+    }
+  }
+}
