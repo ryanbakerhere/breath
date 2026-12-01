@@ -54,7 +54,7 @@ class Session:
 
     def fire(self, event, env=None, raw=None, **more):
         ev = dict({"hook_event_name": event, "session_id": SID, "transcript_path": self.record, "cwd": self.proj}, **more)
-        e = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_PLUGIN_") and k != "BREATH_OFF"}
+        e = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_PLUGIN_") and k not in ("BREATH_OFF", "BREATH_NO_STOP")}
         e.update({"CLAUDE_PLUGIN_DATA": self.data, "CLAUDE_PROJECT_DIR": self.proj}); e.update(env or {})
         r = subprocess.run([sys.executable, HOOK], input=raw if raw is not None else json.dumps(ev), capture_output=True, text=True, encoding="utf-8", env=e)
         self.code = r.returncode
@@ -223,6 +223,30 @@ class BreathTests(unittest.TestCase):
         s = self.session(finish=True); s.begin()
         s.add(step("a"), step("b"), step("c"))
         self.assertEqual(s.fire("Stop", stop_hook_active=True), "")
+
+    def test_a_session_met_at_its_first_message_has_its_first_step_counted(self):
+        s = self.session(finish=True)
+        s.fire("UserPromptSubmit")                                                           # before any record exists, as in a new session
+        s.add(person("Write three files, then one line of JSON."), step("a"), step("b"), step("c"), says('{"status": "done"}'))
+        s.fire("PostToolUse")
+        out = json.loads(s.fire("Stop"))                                                     # all three steps are its own: this is a finish
+        self.assertEqual(out["hookSpecificOutput"]["additionalContext"], breath.wording("FINISH"))
+
+    def test_at_stop_off_never_wakes_the_model_as_it_stops(self):
+        s = self.session(pace=2000, finish=True, at_stop=False); s.begin()
+        s.add(step("a", 900), step("b", 900), step("c", 900), says('{"status": "done"}'))    # past the interval, after real work, finish on
+        self.assertEqual(s.fire("Stop"), "")
+        self.assertEqual(s.state()["breaths"], [])
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+        s = Session(t.name, pace=2000, at_stop=False); s.begin()
+        s.add(step("a", 3000))
+        self.assertTrue(s.fire("PostToolUse"))                                               # mid-work pauses still come
+
+    def test_no_stop_for_one_process(self):
+        s = self.session(pace=2000, finish=True); s.begin()
+        s.add(step("a", 900), step("b", 900), step("c", 900), says('{"status": "done"}'))
+        self.assertEqual(s.fire("Stop", env={"BREATH_NO_STOP": "1"}), "")
+        self.assertTrue(s.fire("Stop"))                                                      # without it, the same stop is met
 
     def test_summary_line_is_for_the_person(self):
         s = self.session(finish=True, summary=True); s.begin()

@@ -16,6 +16,8 @@ Settings, all optional: a file `.claude/breath.json` in the project folder, for 
   pace        24000   the starting interval, in characters of the model's own work (what it writes and the inputs of its steps)
   mid_work    true    pauses between steps (false: at stops only)
   finish      false   also pause every time the model is about to stop after at least three steps
+  at_stop     true    pauses at a stop (false: never wake the model as it stops; mid-work pauses still come). For a stage
+                      whose last message is its output
   after_compact true  the pause after a compaction
   clock       true    the time line beside each message
   subagents   true    helpers are paced too, each by its own work (false: the main conversation only)
@@ -25,12 +27,13 @@ Settings, all optional: a file `.claude/breath.json` in the project folder, for 
   skip_small  false   no pause for a small model (one whose name holds "haiku")
   after_remark false  a pause two steps after the person speaks mid-work (tried; it changed no outcome)
 The environment variable BREATH_OFF=1 switches it off for one process (a pipeline that must not be paused).
+BREATH_NO_STOP=1 does the same for the pauses at a stop only, whatever the settings say.
 State (one small file a session) is kept under the plugin's data folder when Claude Code names one, else in `.claude/breath/` in the project.
 """
 import datetime, hashlib, json, os, re, sys, time
 
 ROOT = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULTS = {"pace": 24000, "mid_work": True, "finish": False, "after_compact": True, "clock": True, "subagents": True, "off": False,
+DEFAULTS = {"pace": 24000, "mid_work": True, "finish": False, "at_stop": True, "after_compact": True, "clock": True, "subagents": True, "off": False,
             # Added 2026-11-21, all off by default (they choose moments, or show the person what happened; none puts anything in the pause):
             "summary": False,       # at a stop, one line for the PERSON: how many pauses this session, how many to helpers, how many found something
             "handback": 0.0,        # each time a helper hands its work back, add this share of the interval to the main conversation's pressure
@@ -79,8 +82,9 @@ def state_dir(proj):
     return d
 
 
-def new_state(path, base):
-    size = os.path.getsize(path)                                         # a very long session met for the first time is read from its last 50 MB
+def new_state(size, base):
+    """size: how large the session's record already is when it is first met. Zero means the session is met at its very first message,
+    and all of its work is counted. A very long session met for the first time is read from its last 50 MB."""
     return {"pos": max(0, size - 50 * 2 ** 20), "prime": size > 0, "work": 0, "interval": base, "steps": 0, "seen": [], "after": None, "breaths": [],
             "t0": None, "t1": None, "users": 0, "replies": 0, "shown": 0, "last": None}
 
@@ -212,8 +216,8 @@ def pace(ev, name, st, base, cfg):
         last.update({"said": a["said"], "revised": a.get("revised", 0), "told": told, "yield": y, "next_interval": round(st["interval"])}); st["after"] = None
     if cfg["skip_small"] and "haiku" in str(st.get("model") or "").lower():
         return None
-    due = st["work"] >= st["interval"] and (name == "Stop" or cfg["mid_work"])
-    always = name == "Stop" and cfg["finish"] and st["steps"] >= 3
+    due = st["work"] >= st["interval"] and (cfg["at_stop"] if name == "Stop" else cfg["mid_work"])
+    always = name == "Stop" and cfg["at_stop"] and cfg["finish"] and st["steps"] >= 3
     r = st.get("remark")                                                 # the person spoke while the model was mid-work: a pause two steps on,
     remark = bool(cfg["after_remark"] and r is not None and r["steps"] >= 2 and name == "PostToolUse")   # while what was said is still near
     if name == "Stop":
@@ -259,6 +263,8 @@ def main():
         return
     proj = os.environ.get("CLAUDE_PROJECT_DIR") or ev.get("cwd") or "."
     cfg = settings(proj)
+    if os.environ.get("BREATH_NO_STOP") == "1":                          # this process's last message is its output: never wake it at its stop
+        cfg["at_stop"] = False
     if cfg["off"]:
         return
     out = lambda o: (sys.stdout.reconfigure(encoding="utf-8"), sys.stdout.write(o if isinstance(o, str) else json.dumps(o)))
@@ -267,8 +273,13 @@ def main():
             out(wording("HINT"))
         return
     if not path or not os.path.exists(path):
-        if name == "UserPromptSubmit" and cfg["clock"]:                  # the first message of a session: there is no record yet
-            out(f"The clock: {datetime.datetime.now().astimezone():%A %Y-%m-%d %H:%M}. This session is just beginning.")
+        if name == "UserPromptSubmit":                                   # the first message of a session: there is no record yet
+            if ev.get("session_id"):                                     # met from its very first message: its first step is its own work too
+                first = os.path.join(state_dir(proj), "pace_" + str(ev.get("session_id"))[:12] + ".json")
+                if not os.path.exists(first):
+                    json.dump(new_state(0, float(cfg["pace"])), open(first, "w", encoding="utf-8"))
+            if cfg["clock"]:
+                out(f"The clock: {datetime.datetime.now().astimezone():%A %Y-%m-%d %H:%M}. This session is just beginning.")
         return
     who = str(ev.get("session_id"))[:12]; agent = ev.get("agent_id"); main_session = True
     if agent and name in ("PostToolUse", "Stop", "SubagentStop"):
@@ -282,7 +293,7 @@ def main():
     try:
         st = json.load(open(sp, encoding="utf-8"))
     except Exception:
-        st = new_state(path, base)
+        st = new_state(os.path.getsize(path), base)
     st["main"] = main_session
     before = st.get("handbacks", 0)
     scan(st, path)

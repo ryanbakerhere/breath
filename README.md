@@ -111,6 +111,7 @@ file `.claude/breath.json`, which wins:
 | `finish` | false | also pause every time the model is about to stop after real work |
 | `clock` | true | the time line beside each message |
 | `subagents` | true | pace helpers too |
+| `at_stop` | true | pauses at a stop; `false` never wakes the model as it stops, and mid-work pauses still come (project file only) |
 | `after_compact` | true | the pause after a compaction (project file only) |
 | `handback` | 0 | each time a helper hands its work back, add this share of the interval to the main conversation's count (0.5 was tried); for a main conversation that only coordinates (project file only) |
 | `summary` | false | at a stop, one line for you: how many pauses this session, how many went to helpers, how many found something (project file only) |
@@ -118,8 +119,22 @@ file `.claude/breath.json`, which wins:
 | `after_remark` | false | a pause two steps after you speak mid-work; built, tried, and it changed no outcome (project file only) |
 | `off` | false | switch it off for this project (project file only) |
 
-Use `true` and `false`, not quoted words. `BREATH_OFF=1` in the environment switches it off for one process, for a pipeline that
-must not be paused.
+Use `true` and `false`, not quoted words.
+
+## In a pipeline
+
+A stage whose last message is its output, say a line of JSON the next stage reads, has three choices.
+
+- **Let it be met at its stop.** With `finish` on, the pause before finishing ends "end with your final output, whole, as you
+  would have given it". In every test run the model did: it looked, mended what it found, and gave its output again. The stage
+  takes one more turn.
+- **Never wake it at its stop.** Set `at_stop` to `false` in the project's file, or `BREATH_NO_STOP=1` in that one process's
+  environment. Mid-work pauses still come; the stop is left alone and the first output is the output.
+- **Switch it off for that process.** `BREATH_OFF=1` in the environment: no pauses of any kind.
+
+One case to know if stops are left on without `finish`: a stage that passes the interval in fewer than three steps is given the
+short wording at its stop, and that wording does not ask for the output again. For a stage like that, turn stops off. (This is
+from reading the code. It has not been seen in a run.)
 
 ## See what it did
 

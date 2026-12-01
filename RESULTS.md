@@ -1,7 +1,8 @@
 # Breath: what was tested, and what happened
 
 This is the record behind the [README](README.md): every test, with what was expected, what happened, and where the test itself
-was at fault. The tests that failed are kept. It covers 20 and 21 November 2026.
+was at fault. The tests that failed are kept. It covers 20 and 21 November 2026, and what turned up while this release was
+being prepared (section 14).
 
 ## How to read this
 
@@ -458,7 +459,27 @@ Kept in one place because several were the same fault.
   watcher sees the model's recent words closing in on its own earlier words". It did not; that was an instrument read once.
 - **An hour written down that had not been read off a clock**, twice. Corrected in the record where it stood.
 
-## 14. Limits
+## 14. Found while preparing this release (30 November and 1 December)
+
+The plugin's hook had been checked beside the research hook on recorded sessions and in one live session. Writing tests for it,
+and running it in short real headless sessions, found three things.
+
+- **The word rule read "Found nothing wrong." as a find.** Fixed (section 11).
+- **In a brand-new session the first step was not counted.** The hook treats the first record it sees of a session as a session
+  met part-way, whose earlier work is not its concern. In a new session no record exists at the first message, so the first step
+  fell under that rule. For pacing by load this loses a step. For the `finish` option it could lose the pause: a stage of three
+  steps counted two, and three are needed. Seen in a real headless run of a three-step stage with `finish` on (no pause), fixed
+  (a session met at its very first message has all of its work counted), and seen again in the same run after the fix (the
+  pause was given, and the stage ended with its line of JSON, whole, a second time).
+- **There was no way to leave a stop alone without switching everything off.** A pipeline stage whose last message is its output
+  may not want to be woken at all. `at_stop` and `BREATH_NO_STOP=1` were added and checked in the same real headless stage:
+  with the switch set, no pause at the stop and the first line of JSON is the output; without it, the pause before finishing and
+  the same JSON again. One run each, Haiku.
+
+The long runs that used the plugin's own hook (the mid-work rounds of section 7 and the hand-back runs of section 9) were paced
+by load, which the second item barely touches. The finish runs of section 5 used the research hook, which has no such rule.
+
+## 15. Limits
 
 - One machine, two days, one family of models.
 - Nearly everything is one kind of work: a long digest of reference text under one rule. The pause's reach on code, on

@@ -34,6 +34,7 @@ the project file wins. The rest are set in the project file only.
 | `finish` | false | also pause every time the model is about to stop after real work |
 | `clock` | true | one line beside each message for the model: the time, and how long the session has run |
 | `subagents` | true | pace helpers too, each by its own work |
+| `at_stop` | true | pauses at a stop; `false` never wakes the model as it stops (mid-work pauses still come) |
 | `after_compact` | true | the pause after a compaction |
 | `handback` | 0 | each time a helper hands its work back, add this share of the interval to the main conversation's count |
 | `summary` | false | at a stop, one line for you: how many pauses this session, how many to helpers, how many found something |
@@ -41,7 +42,8 @@ the project file wins. The rest are set in the project file only.
 | `after_remark` | false | a pause two steps after you speak mid-work; tried, and it changed no outcome |
 | `off` | false | switch it off for this project |
 
-`BREATH_OFF=1` in the environment switches it off for one process.
+`BREATH_OFF=1` in the environment switches it off for one process. `BREATH_NO_STOP=1` switches off only the pauses at a stop,
+for a pipeline stage whose last message is its output.
 
 ## See what it did
 
