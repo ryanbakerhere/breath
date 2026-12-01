@@ -231,7 +231,9 @@ what a command can check); without it, in none of four.
   learning the conversation as it went. The rhythm that backs off is what was left standing.
 - It does not find everything. In a run where it goes back to the work it takes out about half to two thirds of what was made
   up in that run; in a run where it does not, nothing. Over all runs at default effort that came to a fifth to a quarter.
-- The pause after a compaction has not been measured. It is in the plugin because it was met in use and was welcome.
+- After a compaction the pause is taken, costs a line, and does not stop the work: with a compaction forced mid-task or between
+  two halves of a job, the model finished in 15 runs of 15, usually after one line saying it had looked. It has not been shown
+  to change the work there. Nothing counted differed from runs handed nothing. (RESULTS.md, section 15.)
 - On four real sessions, showing the model a reading of its own conversation beside the pause surfaced no more than the pause
   alone. (For plainly recalling things put off "for later", asking outright recalls more than the pause does. That is a
   different tool.)

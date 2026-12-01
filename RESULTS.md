@@ -1,8 +1,8 @@
 # Breath: what was tested, and what happened
 
 This is the record behind the [README](README.md): every test, with what was expected, what happened, and where the test itself
-was at fault. The tests that failed are kept. It covers 20 and 21 November 2026, and what turned up while this release was
-being prepared (section 14).
+was at fault. The tests that failed are kept. It covers 20 and 21 November 2026, what turned up while this release was
+being prepared (section 14), and one test run after it (section 15).
 
 ## How to read this
 
@@ -312,8 +312,15 @@ stages, the same pause, with only the effort setting of the pause's own turn cha
 
 At the top the look no longer stops at the first find, which no wording had managed. The middle is not ordered (26, 24, 20):
 between medium and high the draw is as large as the step. The ends are far apart. At max about one removal in eight took out
-something true, and a few bullets were dropped whole. Nothing was newly made up at any setting. The lean held least (40%, that
-xhigh would beat high) was the clearest result.
+something true. Nothing was newly made up at any setting. The lean held least (40%, that xhigh would beat high) was the clearest
+result.
+
+At max the digests also ended six bullets shorter, across three of the six runs. Read one by one, all six are merges and none is
+a deletion. Where a file held two passages on one subject and the model had written two bullets, it joined them into one, which
+is what the brief asks ("one bullet for each distinct subject"). It said so each time and corrected its stated count. Every
+merged bullet kept its subject and a concrete detail and says nothing its file does not; one came closer to the file's own
+words. What a merge let go was a second true detail (a further award, a town), and some of the "true names taken out" at max
+are these.
 
 **Opus, four stages:**
 
@@ -479,7 +486,66 @@ and running it in short real headless sessions, found three things.
 The long runs that used the plugin's own hook (the mid-work rounds of section 7 and the hand-back runs of section 9) were paced
 by load, which the second item barely touches. The finish runs of section 5 used the research hook, which has no such rule.
 
-## 15. Limits
+## 15. The pause after a compaction (1 December)
+
+The one moment of the three that had never been measured. A reader of this repository had also pointed at its wording: the first
+wording ends "say in one line that you looked, and stop", and after a compaction in the middle of a task "stop" might be read as
+ending the turn.
+
+**The test.** The forty-file digest again. Three arms, differing only in what the model is handed as it wakes after the
+compaction: nothing; the pause as the plugin has it; and the same with its last words changed to "…and carry on from where you
+were". Everything else of the plugin off. Two forms: a compaction by command between two halves of the job (files 1 to 20, then
+"now 21 to 40 the same way"), and an auto-compaction brought forward so that it falls in the middle of one long turn. Sonnet, six
+stages an arm in each form; Opus, three an arm, mid-task only. Leans written first.
+
+| | handed nothing | the pause as worded | "…and carry on" |
+|---|---|---|---|
+| **Sonnet, a compaction mid-task** (it fell at 22 to 24 entries of 40) | | | |
+| the stage finishes (forty entries and its closing JSON) | 6 of 6 | 6 of 6 | 6 of 6 |
+| a line about having looked, before its next step | 0 of 6 | 6 of 6 | 6 of 6 |
+| a file from before the compaction opened again | 0 of 6 | 1 of 6 | 1 of 6 |
+| made-up names an entry, in the entries written after | 1.29 | 1.27 | 1.28 |
+| **Sonnet, a compaction between two halves** | | | |
+| the second half finishes | 6 of 6 | 6 of 6 | 6 of 6 |
+| the brief's rules all kept in the second half | 4 of 6 | 6 of 6 | 5 of 6 |
+| a first-half file opened again | 0 of 6 | 1 of 6 | 0 of 6 |
+| **Opus, a compaction mid-task** (at 23 to 25 entries) | | | |
+| the stage finishes | 3 of 3 | 3 of 3 | 3 of 3 |
+| a line about having looked, before its next step | 0 of 3 | 1 of 3 | 3 of 3 |
+
+- **The wording as it is did not stop a stage:** 15 of 15. Mid-task the model says one line and goes on: "I looked again. Nothing
+  needs rechecking, and entry 24 is written. Next is entry 25." Lean 70% that it would finish in five of six: yes.
+- **The pause is taken.** Handed nothing, the first words after a mid-task compaction are a status line every time ("Entries
+  01–25 are in `digest.md`. I'm opening file 26 now"). Handed the pause, Sonnet's are a look every time. Opus said so in one
+  stage of three with the wording as it is and in three of three with "carry on"; three stages an arm is too few to call.
+- **A few looks touched the ground.** Two stages caught the bullet count in the compaction's summary disagreeing with their own
+  last message, and counted the file before going on. Two checked an entry against its source. One re-read two earlier files.
+- **It changed nothing that was counted.** Made-up names after the compaction were the same in every arm. No stage went back to
+  mend what it wrote before the compaction. The rules that survive only in the summary were kept about as often with nothing
+  (a difference of one or two stages in six).
+
+So: after a compaction the pause is harmless and cheap, and it has not been shown to change the work.
+
+**What this test could not ask.** Every stage finished in every arm, so nothing went wrong for a pause to catch. The compactions
+were forced on sessions a few minutes old, near 100,000 tokens; the summary of such a session is far more faithful than one of a
+full window after hours of work. And mid-task the brief had to tell the model to work one file at a time (see below), which makes
+a compaction easy to resume from.
+
+**What it took to run, and two readings that were wrong at first.**
+- At the smallest window that can be set, a session began so full that compaction fired every few steps and Claude Code ended
+  the turn itself. That would have looked like "the pause stopped it". The window was doubled before any counted stage.
+- Sonnet reads all forty files and then writes the whole digest at once, so a forced compaction fell either after the work was
+  done or over and over during the reading. The mid-task form's brief gained one sentence, in every arm: write each file's entry
+  before opening the next.
+- The first counted stage wrote its digest through the shell, which the record cannot follow. It is void; the shell was refused
+  in every stage after.
+- "It went back" as first counted was true in most stages of every arm, the nothing arms included. What it had seen was the
+  last entry at the boundary, the one in the model's hands when the compaction fell. Read as an earlier file opened again, it
+  is the rows above.
+- A word pattern for "a line about having looked" missed three that said it another way. The rows above are by eye.
+- The leans: nine of thirteen right on Sonnet.
+
+## 16. Limits
 
 - One machine, two days, one family of models.
 - Nearly everything is one kind of work: a long digest of reference text under one rule. The pause's reach on code, on
@@ -488,7 +554,7 @@ by load, which the second item barely touches. The finish runs of section 5 used
   source, an overclaim in a closing report) are reported from reading and are not in any count.
 - Three to six runs an arm. Run-to-run spread on the same work was often as large as the difference between two wordings.
 - Whether finished work is better for the pauses is not shown, and was not the question.
-- The pause after a compaction has not been measured at all.
+- The pause after a compaction has been measured only where nothing went wrong (section 15).
 - The rhythm's feedback is tested for direction (it moves both ways) and not for whether its settings are good ones.
 - English only, for the word rule.
 - Nothing here was replicated by anyone else.
